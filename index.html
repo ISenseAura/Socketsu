@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Socketsu - WebSocket Playground</title>
+
+<!-- External CSS -->
+<link rel="stylesheet" href="main.css" />
+</head>
+<body>
+<!-- Tool Name headerrrr, dont laugh at the name :3 -->
+ <div class="tool-header">
+   <div class="tool-title">Socketsu</div>
+   <div class="tool-subtitle">WebSocket Playground</div>
+    </div>
+<!-- Sidebar toggle -->
+<div class="sidebar-toggle" id="sidebarToggle">☰ Profiles</div>
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar" aria-hidden="true">
+  <div class="sidebar-header">
+    <h3 style="margin:0">Saved Profiles</h3>
+    <button id="sidebarClose" class="small">✕</button>
+  </div>
+
+  <div id="profileList" class="profile-list"></div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <h4 style="margin:0 0 8px 0">Add Profile</h4>
+    <input id="pName" placeholder="Profile name (required)">
+    <input id="pUrl" placeholder="wss://example.com/socket">
+    <input id="pProt" placeholder="chat,v2">
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input id="pAuto" type="checkbox"> Auto reconnect</label>
+    <textarea id="pMsg" placeholder='{"type":"ping"}'></textarea>
+    <button id="saveProfile" class="sidebar-btn">Save Profile</button>
+  </div>
+</div>
+
+<!-- Main app -->
+<div class="app" id="appRoot">
+
+  <!-- LEFT -->
+  <div class="left">
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0">WS Tester</h3>
+          <div class="small muted">Quick test tool + simulator</div>
+        </div>
+        <div>
+          <button id="clearLogsBtn" class="ghost small">Clear</button>
+        </div>
+      </div>
+
+      <label>WebSocket URL</label>
+      <input id="url" type="url" placeholder="wss://example.com/socket" value="ws://localhost:3000">
+
+      <label style="margin-top:8px">Request Protocols (comma-separated)</label>
+      <input id="protocols" placeholder="chat,superchat" value="chat,v2">
+
+      <div class="row space" style="margin-top:8px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="autoReconnect" type="checkbox">
+          <label for="autoReconnect" style="margin:0;font-size:13px;color:var(--muted)">Auto reconnect</label>
+        </div>
+        <div id="connBadge" class="badge info">DISCONNECTED</div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="connectBtn">Connect</button>
+        <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
+      </div>
+
+      <div style="margin-top:10px">
+        <label>Message</label>
+        <textarea id="message">{ "ping": true }</textarea>
+
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="sendBtn" disabled>Send</button>
+          <button id="sendJsonBtn" class="secondary" disabled>Prettify & Send</button>
+        </div>
+      </div>
+
+      <!-- Simulator (might face issues on phon) -->
+      <div class="card" style="margin-top:10px">
+        <div class="collapse-header" data-collapse="sim-collapse">
+          <h4 style="margin:0">Simulator (Simple)</h4>
+          <span>▼</span>
+        </div>
+        <div id="sim-collapse" class="collapse-content">
+          <div class="small muted">Spawn virtual clients (browser-limited).</div>
+
+          <div class="sim-grid">
+            <div>
+              <label>Clients</label>
+              <input id="simClients" type="number" min="1" value="10">
+            </div>
+            <div>
+              <label>Ramp-up (ms)</label>
+              <input id="simRamp" type="number" min="0" value="50">
+            </div>
+            <div>
+              <label>Msgs per client</label>
+              <input id="simMsgs" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label>Interval ms</label>
+              <input id="simInterval" type="number" min="0" value="200">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="simStart">Start</button>
+            <button id="simStop" class="secondary" disabled>Stop</button>
+          </div>
+
+          <div style="margin-top:10px" class="stats">
+            <div class="stat"><strong>Connected</strong><div id="simConnected">0</div></div>
+            <div class="stat"><strong>Failed</strong><div id="simFailed">0</div></div>
+            <div class="stat"><strong>Msgs Sent</strong><div id="simSent">0</div></div>
+            <div class="stat"><strong>Active</strong><div id="simActive">0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extras (for you nerds) -->
+      <div class="card" style="margin-top:10px">
+        <div class="collapse-header" data-collapse="extras-collapse">
+          <h4 style="margin:0">Extras</h4>
+          <span>▼</span>
+        </div>
+        <div id="extras-collapse" class="collapse-content">
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button id="downloadJson" class="secondary">Download JSON logs</button>
+            <button id="downloadTxt" class="ghost">Download TXT logs</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+
+    <div class="card" style="display:flex;flex-direction:column;height:50%">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Logs</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="small muted">Auto-scroll</label>
+          <input id="autoScroll" type="checkbox" checked>
+        </div>
+      </div>
+      <div id="logs" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="display:flex;gap:12px;align-items:flex-start;min-height:120px;">
+      <div style="flex:1">
+        <h4 style="margin:0">Connection Stats</h4>
+        <div class="sim-grid" style="margin-top:8px">
+          <div class="stat"><strong>Protocol</strong><div id="protoOut">-</div></div>
+          <div class="stat"><strong>Last latency</strong><div id="latOut">-</div></div>
+          <div class="stat"><strong>Last close</strong><div id="closeOut">-</div></div>
+          <div class="stat"><strong>Drops</strong><div id="dropOut">0</div></div>
+        </div>
+      </div>
+
+      <div style="width:260px">
+        <h4 style="margin:0">Templates (Profile)</h4>
+        <div id="tpls" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:180px;overflow:auto"></div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <textarea id="newTpl" placeholder='{"type":"ping"}' style="height:70px; resize:vertical;"></textarea>
+          <button id="addTpl" class="secondary" style="min-width:64px; align-self:flex-start;">Add</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">
+          Templates are saved per-profile. Select a profile first, or save a profile then add templates.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Floating debug -->
+<div class="debug" id="debug">
+  <h4 style="margin:0">Debug</h4>
+  <div class="tiny">Conn: <span id="dbgConn">DISCONNECTED</span></div>
+  <div class="tiny">Proto: <span id="dbgProto">-</span></div>
+  <div class="tiny">Lat: <span id="dbgLat">-</span></div>
+  <div style="margin-top:8px"><button id="dbgClose" class="secondary small">Close</button></div>
+</div>
+<footer class="ws-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-title">Socketsu</span>
+      <span class="footer-tag">WebSocket Playground</span>
+    </div>
+
+    <div class="footer-links">
+      <a href="https://pnine.me" target="_blank" rel="noopener">pnine.me</a>
+    </div>
+  </div>
+
+  <div class="footer-copy">© <span id="footer-year"></span> pnine.me — All rights reserved.</div>
+</footer>
+
+<script>
+  document.getElementById('footer-year').textContent = new Date().getFullYear();
+</script>
+
+<!-- External JS -->
+<script src="main.js"></script>
+
+</body>
+</html>
